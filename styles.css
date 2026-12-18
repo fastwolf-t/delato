@@ -173,6 +173,7 @@ textarea:focus {
   grid-template-columns: 280px 1fr;
   gap: 20px;
   min-height: 70vh;
+  height: calc(100vh - 150px);
 }
 
 .messenger.chats-only { grid-template-columns: 1fr; }
@@ -184,12 +185,13 @@ textarea:focus {
   border-radius: 24px;
   background: var(--surface);
   overflow: hidden;
+  min-height: 0;
 }
 
-.sidebar { padding: 20px; }
+.sidebar { padding: 20px; display: flex; flex-direction: column; min-height: 0; }
 .sidebar input { margin-bottom: 12px; }
 
-.user-list { margin: 0; padding: 0; list-style: none; }
+.user-list { margin: 0; padding: 0; list-style: none; overflow-y: auto; min-height: 0; }
 
 .user-button {
   width: 100%;
@@ -240,7 +242,7 @@ textarea:focus {
   font-weight: 700;
 }
 
-.chat { display: flex; flex-direction: column; }
+.chat { display: flex; flex-direction: column; min-height: 0; }
 
 .chat-header {
   display: flex;
@@ -264,11 +266,13 @@ textarea:focus {
 
 .messages {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 20px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .empty { margin: auto; color: var(--muted); }
@@ -338,8 +342,9 @@ textarea:focus {
 
 @media (max-width: 720px) {
   .app { padding: 16px 16px 110px; }
-  .messenger { grid-template-columns: 1fr; }
-  .sidebar { order: 2; }
+  .messenger { grid-template-columns: 1fr; height: calc(100vh - 150px); min-height: 360px; }
+  .sidebar { order: 2; max-height: 35vh; }
+  .chat { min-height: 45vh; }
   .nav-tab { min-width: 88px; padding: 10px 12px; }
   .auth-card, .profile-card { padding: 24px; }
 }

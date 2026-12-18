@@ -29,6 +29,7 @@ const elements = {
   authSubmit: document.getElementById("auth-submit"),
   email: document.getElementById("email"),
   name: document.getElementById("name"),
+  nameField: document.getElementById("name-field"),
   handle: document.getElementById("handle"),
   handleField: document.getElementById("handle-field"),
   password: document.getElementById("password"),
@@ -133,12 +134,18 @@ function selectedUser() {
 
 function setMode(mode) {
   state.mode = mode;
+  const registering = mode === "register";
   elements.tabs.forEach((tab) => {
     tab.classList.toggle("active", tab.dataset.tab === mode);
   });
-  elements.handleField.hidden = mode !== "register";
-  elements.name.hidden = mode !== "register";
-  elements.authSubmit.textContent = mode === "login" ? "Войти" : "Зарегистрироваться";
+  elements.handleField.hidden = !registering;
+  elements.nameField.hidden = !registering;
+  elements.name.required = registering;
+  elements.name.disabled = !registering;
+  elements.handle.required = registering;
+  elements.handle.disabled = !registering;
+  elements.password.autocomplete = registering ? "new-password" : "current-password";
+  elements.authSubmit.textContent = registering ? "Зарегистрироваться" : "Войти";
   elements.authError.hidden = true;
 }
 
@@ -228,14 +235,13 @@ function renderMessages() {
     const bubble = document.createElement("div");
     bubble.className = "message";
     bubble.classList.toggle("mine", message.mine);
-    bubble.classList.toggle("deleted", message.deleted);
     if (message.id < 0) {
       bubble.classList.add("sending");
     }
 
     const text = document.createElement("span");
     text.className = "message-text";
-    text.textContent = message.deleted ? "Сообщение удалено" : message.text;
+    text.textContent = message.text;
     bubble.append(text);
 
     const meta = document.createElement("span");
@@ -250,7 +256,7 @@ function renderMessages() {
     meta.textContent = parts.join(" · ");
     bubble.append(meta);
 
-    if (message.mine && !message.deleted && message.id > 0) {
+    if (message.mine && message.id > 0) {
       const actions = document.createElement("span");
       actions.className = "message-actions";
 
@@ -581,7 +587,7 @@ function connectSocket() {
   });
 
   socket.on("message_edited", (message) => applyMessageChange(message));
-  socket.on("message_deleted", (message) => applyMessageChange(message));
+  socket.on("message_deleted", (message) => removeMessage(message));
 
   socket.on("typing", (data) => {
     if (data.user_id === state.selectedUserId) {
@@ -596,6 +602,15 @@ function applyMessageChange(message) {
   const index = state.messages.findIndex((item) => item.id === message.id);
   if (index >= 0) {
     state.messages[index] = message;
+    renderMessages();
+  }
+  loadUsers();
+}
+
+function removeMessage(message) {
+  const index = state.messages.findIndex((item) => item.id === message.id);
+  if (index >= 0) {
+    state.messages.splice(index, 1);
     renderMessages();
   }
   loadUsers();
@@ -626,13 +641,8 @@ async function deleteMessage(message) {
     return;
   }
   try {
-    const updated = await api(`/api/messages/${message.id}`, { method: "DELETE" });
-    const index = state.messages.findIndex((item) => item.id === updated.id);
-    if (index >= 0) {
-      state.messages[index] = updated;
-      renderMessages();
-    }
-    await loadUsers();
+    const removed = await api(`/api/messages/${message.id}`, { method: "DELETE" });
+    removeMessage(removed);
   } catch (error) {
     showChatError(error.message);
   }

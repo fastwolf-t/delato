@@ -38,15 +38,17 @@
             </div>
             <form id="auth-form">
               <label for="email">Email</label>
-              <input id="email" type="email" placeholder="you@example.com" required>
-              <label for="name">Имя</label>
-              <input id="name" type="text" placeholder="Как вас зовут" required>
+              <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+              <div id="name-field" hidden>
+                <label for="name">Имя</label>
+                <input id="name" type="text" placeholder="Как вас зовут" autocomplete="name" disabled>
+              </div>
               <div id="handle-field" hidden>
                 <label for="handle">Юзернейм</label>
-                <input id="handle" type="text" placeholder="user_name" pattern="[A-Za-z0-9_]{3,20}" required>
+                <input id="handle" type="text" placeholder="user_name" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" disabled>
               </div>
               <label for="password">Пароль</label>
-              <input id="password" type="password" placeholder="Не менее 4 символов" minlength="4" required>
+              <input id="password" type="password" placeholder="Не менее 4 символов" minlength="4" autocomplete="current-password" required>
               <p class="error" id="auth-error" hidden></p>
               <button class="primary" type="submit" id="auth-submit">Войти</button>
             </form>

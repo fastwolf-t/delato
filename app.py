@@ -380,8 +380,9 @@ def messages() -> Any:
         rows = connection.execute(
             """
             SELECT * FROM messages
-            WHERE (sender_user_id = ? AND recipient_user_id = ?)
-               OR (sender_user_id = ? AND recipient_user_id = ?)
+            WHERE deleted_at IS NULL
+              AND ((sender_user_id = ? AND recipient_user_id = ?)
+               OR (sender_user_id = ? AND recipient_user_id = ?))
             ORDER BY created_at, id
             LIMIT 300
             """,
@@ -490,22 +491,18 @@ def delete_message(message_id: int) -> Any:
     if user is None:
         return api_error("Не авторизован", 401)
 
-    deleted_at = now_ms()
     with db() as connection:
         row = connection.execute(
             "SELECT * FROM messages WHERE id = ?", (message_id,)
         ).fetchone()
-        if row is None or user["id"] not in (row["sender_user_id"], row["recipient_user_id"]):
+        if row is None or row["sender_user_id"] != user["id"]:
             return api_error("Сообщение не найдено", 404)
-        connection.execute("UPDATE messages SET deleted_at = ? WHERE id = ?", (deleted_at, message_id))
-        updated = connection.execute(
-            "SELECT * FROM messages WHERE id = ?", (message_id,)
-        ).fetchone()
+        peer_id = row["recipient_user_id"]
+        message_id_val = row["id"]
+        connection.execute("DELETE FROM messages WHERE id = ?", (message_id_val,))
 
-    payload = message_data(updated, user["id"])
-    socketio.emit(
-        "message_deleted", payload, room=f"user:{updated['recipient_user_id']}"
-    )
+    payload = {"id": message_id_val, "sender_id": user["id"], "recipient_id": peer_id}
+    socketio.emit("message_deleted", payload, room=f"user:{peer_id}")
     return jsonify(payload)
 
 
