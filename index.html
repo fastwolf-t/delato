@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delato — мессенджер</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">Delato</div>
+        <div class="current-user" id="current-user" hidden>
+          <span class="user-chip">
+            <button class="avatar small" id="my-avatar" type="button" aria-label="Открыть профиль"></button>
+            <span id="user-name"></span>
+            <span class="status" id="user-handle"></span>
+          </span>
+          <button class="link-button" id="open-profile" type="button">Профиль</button>
+          <button class="link-button" id="logout" type="button">Выйти</button>
+        </div>
+      </header>
+
+      <main>
+        <nav class="tabs-nav" id="tabs-nav" aria-label="Разделы" hidden>
+          <button class="nav-tab active" data-view="people" type="button">Люди</button>
+          <button class="nav-tab" data-view="chats" type="button">Чаты</button>
+          <button class="nav-tab" data-view="profile" type="button">Профиль</button>
+        </nav>
+
+        <section class="auth" id="auth-screen">
+          <div class="auth-card">
+            <h1>Добро пожаловать в Delato</h1>
+            <p class="muted">Регистрация, поиск людей и личные сообщения</p>
+            <div class="tabs">
+              <button class="tab active" data-tab="login" type="button">Вход</button>
+              <button class="tab" data-tab="register" type="button">Регистрация</button>
+            </div>
+            <form id="auth-form">
+              <label for="email">Email</label>
+              <input id="email" type="email" placeholder="you@example.com" required>
+              <label for="name">Имя</label>
+              <input id="name" type="text" placeholder="Как вас зовут" required>
+              <div id="handle-field" hidden>
+                <label for="handle">Юзернейм</label>
+                <input id="handle" type="text" placeholder="user_name" pattern="[A-Za-z0-9_]{3,20}" required>
+              </div>
+              <label for="password">Пароль</label>
+              <input id="password" type="password" placeholder="Не менее 4 символов" minlength="4" required>
+              <p class="error" id="auth-error" hidden></p>
+              <button class="primary" type="submit" id="auth-submit">Войти</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="messenger" id="messenger-screen" hidden>
+          <aside class="sidebar">
+            <h2>Люди</h2>
+            <input id="search" type="search" placeholder="Поиск по имени или юзернейму">
+            <ul class="user-list" id="user-list"></ul>
+          </aside>
+          <div class="chat">
+            <div class="chat-header" id="chat-header" hidden>
+              <div>
+                <strong id="chat-title">Выберите чат</strong>
+                <span class="chat-subtitle" id="chat-subtitle"></span>
+              </div>
+              <span class="typing" id="typing" hidden>печатает…</span>
+            </div>
+            <div class="messages" id="messages">
+              <p class="empty">Выберите пользователя, чтобы начать диалог</p>
+            </div>
+            <form class="composer" id="message-form" hidden>
+              <input id="message-input" type="text" placeholder="Напишите сообщение..." autocomplete="off" required>
+              <button class="primary" type="submit">Отправить</button>
+            </form>
+            <p class="error composer-error" id="chat-error" hidden></p>
+          </div>
+        </section>
+
+        <section class="profile-page" id="profile-page" hidden>
+          <div class="profile-card profile-inline">
+            <div class="profile-head">
+              <h2>Мой профиль</h2>
+              <button class="link-button" id="page-back" type="button">К чатам</button>
+            </div>
+            <p class="muted" id="page-joined"></p>
+            <div class="profile-view" id="page-profile-view" hidden>
+              <h3 id="page-view-name"></h3>
+              <p class="muted" id="page-view-handle"></p>
+              <p id="page-view-bio"></p>
+            </div>
+            <form id="page-profile-form">
+              <label for="page-profile-name">Имя</label>
+              <input id="page-profile-name" type="text" required>
+              <label for="page-profile-handle">Юзернейм</label>
+              <input id="page-profile-handle" type="text" pattern="[A-Za-z0-9_]{3,20}" required>
+              <label for="page-profile-bio">О себе</label>
+              <textarea id="page-profile-bio" rows="3" maxlength="300"></textarea>
+              <p class="error" id="page-profile-error" hidden></p>
+              <button class="primary" type="submit">Сохранить</button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <section class="profile-panel" id="profile-panel" hidden>
+        <div class="profile-card">
+          <div class="profile-head">
+            <h2>Профиль</h2>
+            <button class="link-button" id="close-profile" type="button">Закрыть</button>
+          </div>
+          <p class="muted" id="profile-joined"></p>
+          <div class="profile-view" id="profile-view" hidden>
+            <h3 id="view-name"></h3>
+            <p class="muted" id="view-handle"></p>
+            <p class="status" id="view-status"></p>
+            <p id="view-bio"></p>
+            <p class="muted" id="view-joined"></p>
+          </div>
+          <form id="profile-form">
+            <label for="profile-name">Имя</label>
+            <input id="profile-name" type="text" required>
+            <label for="profile-handle">Юзернейм</label>
+            <input id="profile-handle" type="text" pattern="[A-Za-z0-9_]{3,20}" required>
+            <label for="profile-bio">О себе</label>
+            <textarea id="profile-bio" rows="3" maxlength="300"></textarea>
+            <p class="error" id="profile-error" hidden></p>
+            <button class="primary" id="profile-save" type="submit">Сохранить</button>
+          </form>
+        </div>
+      </section>
+    </div>
+    <script src="/socket.io.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
